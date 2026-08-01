@@ -1,5 +1,7 @@
 # Codex Office
 
+![Codex Office banner](./github_banner.png)
+
 Codex Office turns local Codex sessions into animated characters in a small Three.js office. Agents walk to a desk while working and visually indicate approval requests, completion, and errors. All session data stays on your machine.
 
 ## Features
@@ -43,6 +45,8 @@ npm test
 
 Set `CODEX_OFFICE_PORT` to change the server port. During development, update `proxy.conf.json` to match.
 
-## Publishing note
+## Copyright and attribution
 
-No project license is currently included. The bundled GLB assets also contain no author or license metadata. Confirm that you have redistribution rights for the assets and add the intended project and asset licenses before treating this repository as open source.
+Assets from [Poly Pizza](https://poly.pizza/).
+
+No project license is currently included. Confirm the applicable asset licenses and add the intended project license before treating this repository as open source.

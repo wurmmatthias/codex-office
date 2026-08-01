@@ -32,10 +32,26 @@ interface AgentController {
   selection: THREE.Mesh;
 }
 
+type VerticalAnchor = 'floor' | 'center' | 'ceiling';
+
+interface OfficeAssets {
+  man: GLTF;
+  woman: GLTF;
+  desk: GLTF;
+  plant: GLTF;
+  vendingMachine: GLTF;
+  wallArt1: GLTF;
+  wallArt2: GLTF;
+  waterCooler: GLTF;
+  whiteboard: GLTF;
+  ceilingLight: GLTF;
+}
+
 const CHARACTER_HEIGHT = 2.35;
 const CHARACTER_LABEL_HEIGHT = 2.68;
 const CHARACTER_SELECTION_INNER_RADIUS = 0.59;
 const CHARACTER_SELECTION_OUTER_RADIUS = 0.7;
+const CEILING_HEIGHT = 5;
 
 @Component({
   selector: 'app-office-scene',
@@ -85,7 +101,7 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
     new THREE.Vector3(-4.5, 0, 3.6),
     new THREE.Vector3(4.5, 0, 3.6),
   ];
-  private assetTemplates?: { man: GLTF; woman: GLTF; desk: GLTF };
+  private assetTemplates?: OfficeAssets;
   private resizeObserver?: ResizeObserver;
   private animationFrame = 0;
   private labelTimer = 0;
@@ -146,13 +162,44 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
     this.renderer.domElement.addEventListener('pointerup', (event) => this.pickAgent(event));
 
     try {
-      const [man, woman, desk] = await Promise.all([
+      const [
+        man,
+        woman,
+        desk,
+        plant,
+        vendingMachine,
+        wallArt1,
+        wallArt2,
+        waterCooler,
+        whiteboard,
+        ceilingLight,
+      ] = await Promise.all([
         this.loader.loadAsync('/assets/characters/man.glb'),
         this.loader.loadAsync('/assets/characters/woman.glb'),
         this.loader.loadAsync('/assets/props/standingdesk.glb'),
+        this.loader.loadAsync('/assets/props/plant1.glb'),
+        this.loader.loadAsync('/assets/props/vendingmachine.glb'),
+        this.loader.loadAsync('/assets/props/wallart1.glb'),
+        this.loader.loadAsync('/assets/props/wallart2.glb'),
+        this.loader.loadAsync('/assets/props/watercooler.glb'),
+        this.loader.loadAsync('/assets/props/whiteboard.glb'),
+        this.loader.loadAsync('/assets/props/ceiling-light.glb'),
       ]);
-      this.assetTemplates = { man, woman, desk };
+      this.assetTemplates = {
+        man,
+        woman,
+        desk,
+        plant,
+        vendingMachine,
+        wallArt1,
+        wallArt2,
+        waterCooler,
+        whiteboard,
+        ceilingLight,
+      };
       this.addDesks();
+      this.addOfficeProps();
+      this.addCeilingLight();
       this.ready = true;
       await this.syncAgents();
     } catch (error) {
@@ -176,6 +223,14 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
     plane.rotation.x = -Math.PI / 2;
     plane.receiveShadow = true;
     this.scene.add(plane);
+
+    const backWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, CEILING_HEIGHT),
+      new THREE.MeshStandardMaterial({ color: 0x42484d, roughness: 0.9, metalness: 0 }),
+    );
+    backWall.position.set(0, CEILING_HEIGHT / 2, -7);
+    backWall.receiveShadow = true;
+    this.scene.add(backWall);
 
     const grid = new THREE.GridHelper(20, 20, 0x8b9094, 0x7b8084);
     grid.position.y = 0.006;
@@ -216,6 +271,113 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
       });
       this.scene.add(wrapper);
     }
+  }
+
+  private addOfficeProps(): void {
+    if (!this.assetTemplates) return;
+
+    const floorSlots = this.shuffle([
+      new THREE.Vector3(-7.6, 0, -5.55),
+      new THREE.Vector3(7.6, 0, -5.55),
+      new THREE.Vector3(-8, 0, 1.35),
+      new THREE.Vector3(8, 0, 1.35),
+    ]);
+    const floorProps = this.shuffle([
+      { scene: this.assetTemplates.plant.scene, height: 1.75, freeRotation: true },
+      { scene: this.assetTemplates.vendingMachine.scene, height: 2.65, freeRotation: false },
+      { scene: this.assetTemplates.waterCooler.scene, height: 1.9, freeRotation: false },
+    ]);
+
+    floorProps.forEach((prop, index) => {
+      const wrapper = this.createProp(prop.scene, prop.height, true, 'floor');
+      wrapper.position.copy(floorSlots[index]);
+      if (prop.freeRotation) {
+        wrapper.rotation.y = Math.random() * Math.PI * 2;
+      } else {
+        wrapper.lookAt(0, prop.height / 2, 0);
+        wrapper.rotation.y += (Math.random() - 0.5) * 0.22;
+      }
+      this.scene.add(wrapper);
+    });
+
+    const wallSlots = this.shuffle([-4.7, 0, 4.7]);
+    const wallProps = this.shuffle([
+      { scene: this.assetTemplates.wallArt1.scene, height: 1.35, rotation: Math.PI, wallOffset: 0.06 },
+      { scene: this.assetTemplates.wallArt2.scene, height: 1.35, rotation: Math.PI, wallOffset: 0.06 },
+      {
+        scene: this.assetTemplates.whiteboard.scene,
+        height: 2.25,
+        rotation: -Math.PI / 2,
+        wallOffset: 0.24,
+      },
+    ]);
+
+    wallProps.forEach((prop, index) => {
+      const wrapper = this.createProp(prop.scene, prop.height, true, 'center');
+      wrapper.position.set(
+        wallSlots[index],
+        2.65 + (Math.random() - 0.5) * 0.25,
+        -7 + prop.wallOffset,
+      );
+      wrapper.rotation.y = prop.rotation;
+      this.scene.add(wrapper);
+    });
+  }
+
+  private addCeilingLight(): void {
+    if (!this.assetTemplates) return;
+
+    const fixture = this.createProp(
+      this.assetTemplates.ceilingLight.scene,
+      0.82,
+      true,
+      'ceiling',
+    );
+    const position = new THREE.Vector3((Math.random() - 0.5) * 1.6, CEILING_HEIGHT, -0.25);
+    fixture.position.copy(position);
+    fixture.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (material instanceof THREE.MeshStandardMaterial) {
+          material.emissive.set(0xfff1c7);
+          material.emissiveIntensity = 0.45;
+        }
+      }
+    });
+    this.scene.add(fixture);
+
+    const light = new THREE.SpotLight(0xffefc4, 85, 9, Math.PI / 3.2, 0.58, 1.35);
+    light.position.copy(position).add(new THREE.Vector3(0, -0.72, 0));
+    light.castShadow = true;
+    light.shadow.mapSize.set(1024, 1024);
+    light.shadow.bias = -0.00015;
+    light.target.position.set(position.x, 0, position.z);
+    this.scene.add(light, light.target);
+  }
+
+  private createProp(
+    template: THREE.Object3D,
+    targetHeight: number,
+    byHeight: boolean,
+    anchor: VerticalAnchor,
+  ): THREE.Group {
+    const wrapper = this.normalizeAsset(cloneSkeleton(template), targetHeight, byHeight, anchor);
+    wrapper.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+    return wrapper;
+  }
+
+  private shuffle<T>(values: T[]): T[] {
+    for (let index = values.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+    }
+    return values;
   }
 
   private async syncAgents(): Promise<void> {
@@ -292,7 +454,12 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
     };
   }
 
-  private normalizeAsset(object: THREE.Object3D, targetSize: number, byHeight: boolean): THREE.Group {
+  private normalizeAsset(
+    object: THREE.Object3D,
+    targetSize: number,
+    byHeight: boolean,
+    verticalAnchor: VerticalAnchor = 'floor',
+  ): THREE.Group {
     const wrapper = new THREE.Group();
     wrapper.add(object);
     const initial = this.geometryBounds(object);
@@ -306,7 +473,9 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
     const center = box.getCenter(new THREE.Vector3());
     object.position.x -= center.x;
     object.position.z -= center.z;
-    object.position.y -= box.min.y;
+    if (verticalAnchor === 'floor') object.position.y -= box.min.y;
+    if (verticalAnchor === 'center') object.position.y -= center.y;
+    if (verticalAnchor === 'ceiling') object.position.y -= box.max.y;
     return wrapper;
   }
 
@@ -353,7 +522,7 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
         controller.root.lookAt(controller.target.x, controller.root.position.y, controller.target.z);
         this.playAnimation(controller, 'walk');
       } else {
-        if (controller.agent.status !== 'idle') controller.root.rotation.y = Math.PI;
+        if (controller.agent.status !== 'idle') controller.root.rotation.y = 0;
         this.playAnimation(controller, this.animationFor(controller.agent.status));
       }
       controller.mixer.update(delta);
