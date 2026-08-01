@@ -1,5 +1,5 @@
 {
-  "description": "Sendet Codex-Lifecycle-Ereignisse ausschließlich an das lokal laufende Codex Office.",
+  "description": "Sends Codex lifecycle events only to the locally running Codex Office.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,7 +9,7 @@
             "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
             "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
             "timeout": 3,
-            "statusMessage": "Codex Office verbindet die Session"
+            "statusMessage": "Codex Office is connecting the session"
           }
         ]
       }

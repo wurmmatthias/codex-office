@@ -41,9 +41,9 @@ const CHARACTER_SELECTION_OUTER_RADIUS = 0.7;
   selector: 'app-office-scene',
   standalone: true,
   template: `
-    <div #canvasHost class="office-canvas" aria-label="Virtuelles Codex Office"></div>
+    <div #canvasHost class="office-canvas" aria-label="Virtual Codex office"></div>
     @if (loading) {
-      <div class="scene-loading"><span></span> Office wird eingerichtet …</div>
+      <div class="scene-loading"><span></span> Setting up the office…</div>
     }
   `,
   styleUrl: './office-scene.component.scss',
@@ -156,7 +156,7 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
       this.ready = true;
       await this.syncAgents();
     } catch (error) {
-      console.error('Die GLB-Assets konnten nicht geladen werden.', error);
+      console.error('The GLB assets could not be loaded.', error);
     } finally {
       this.zone.run(() => {
         this.loading = false;
@@ -406,7 +406,7 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
   }
 
   private elapsed(startedAt?: string): string {
-    if (!startedAt) return 'bereit';
+    if (!startedAt) return 'ready';
     const seconds = Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
     const minutes = Math.floor(seconds / 60);
     return `${minutes.toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;

@@ -12,11 +12,11 @@ const eventClients = new Set();
 const demoTimers = new Set();
 
 const statusAction = {
-  idle: 'Bereit für den nächsten Task',
-  working: 'Verarbeitet den aktuellen Auftrag',
-  waiting: 'Benötigt eine Freigabe oder Eingabe',
-  completed: 'Task erfolgreich abgeschlossen',
-  failed: 'Task mit einem Fehler beendet',
+  idle: 'Ready for the next task',
+  working: 'Working on the current task',
+  waiting: 'Waiting for approval or input',
+  completed: 'Task completed successfully',
+  failed: 'Task failed',
 };
 
 function snapshot() {
@@ -41,9 +41,9 @@ function safeText(value, maxLength = 240) {
   if (value === undefined || value === null) return '';
   const text = typeof value === 'string' ? value : JSON.stringify(value);
   return text
-    .replace(/sk-[a-zA-Z0-9_-]{12,}/g, '[API key verborgen]')
-    .replace(/(bearer\s+)[a-zA-Z0-9._-]+/gi, '$1[Token verborgen]')
-    .replace(/("?(?:password|token|secret|api_key)"?\s*[:=]\s*)[^,\s}]+/gi, '$1[verborgen]')
+    .replace(/sk-[a-zA-Z0-9_-]{12,}/g, '[API key hidden]')
+    .replace(/(bearer\s+)[a-zA-Z0-9._-]+/gi, '$1[token hidden]')
+    .replace(/("?(?:password|token|secret|api_key)"?\s*[:=]\s*)[^,\s}]+/gi, '$1[hidden]')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
@@ -63,7 +63,7 @@ function getAgent(payload) {
       deskIndex,
       source: 'codex-hook',
       status: 'idle',
-      task: 'Bereit für den nächsten Task',
+      task: 'Ready for the next task',
       currentAction: statusAction.idle,
       cwd: safeText(payload.cwd, 280),
       startedAt: undefined,
@@ -90,40 +90,40 @@ function handleHook(payload) {
     case 'SessionStart':
       agent.status = 'idle';
       agent.currentAction = statusAction.idle;
-      addActivity(agent, 'Codex Session geöffnet', safeText(payload.source ?? payload.matcher, 80));
+      addActivity(agent, 'Codex session opened', safeText(payload.source ?? payload.matcher, 80));
       break;
     case 'UserPromptSubmit': {
       const prompt = safeText(payload.prompt ?? payload.user_prompt ?? payload.input, 360);
       agent.status = 'working';
-      agent.task = prompt || 'Neuer Codex Task';
-      agent.currentAction = 'Analysiert den Auftrag';
+      agent.task = prompt || 'New Codex task';
+      agent.currentAction = 'Analyzing the task';
       agent.startedAt = new Date().toISOString();
-      addActivity(agent, 'Task gestartet', prompt);
+      addActivity(agent, 'Task started', prompt);
       break;
     }
     case 'PreToolUse': {
-      const tool = safeText(payload.tool_name ?? payload.toolName ?? 'Werkzeug', 80);
+      const tool = safeText(payload.tool_name ?? payload.toolName ?? 'Tool', 80);
       agent.status = 'working';
-      agent.currentAction = `${tool} wird ausgeführt`;
-      addActivity(agent, `${tool} gestartet`, toolSummary(payload));
+      agent.currentAction = `Running ${tool}`;
+      addActivity(agent, `${tool} started`, toolSummary(payload));
       break;
     }
     case 'PostToolUse': {
-      const tool = safeText(payload.tool_name ?? payload.toolName ?? 'Werkzeug', 80);
+      const tool = safeText(payload.tool_name ?? payload.toolName ?? 'Tool', 80);
       agent.status = 'working';
-      agent.currentAction = `${tool} abgeschlossen`;
-      addActivity(agent, `${tool} abgeschlossen`);
+      agent.currentAction = `${tool} completed`;
+      addActivity(agent, `${tool} completed`);
       break;
     }
     case 'PermissionRequest':
       agent.status = 'waiting';
       agent.currentAction = statusAction.waiting;
-      addActivity(agent, 'Wartet auf Freigabe', safeText(payload.tool_name, 80));
+      addActivity(agent, 'Waiting for approval', safeText(payload.tool_name, 80));
       break;
     case 'Stop':
       agent.status = payload.error ? 'failed' : 'completed';
       agent.currentAction = statusAction[agent.status];
-      addActivity(agent, agent.status === 'failed' ? 'Task fehlgeschlagen' : 'Task abgeschlossen');
+      addActivity(agent, agent.status === 'failed' ? 'Task failed' : 'Task completed');
       setTimeout(() => {
         if (agents.get(agent.id)?.status === agent.status) {
           agent.status = 'idle';
@@ -134,7 +134,7 @@ function handleHook(payload) {
       }, 6500);
       break;
     case 'SessionEnd':
-      addActivity(agent, 'Codex Session geschlossen');
+      addActivity(agent, 'Codex session closed');
       setTimeout(() => {
         agents.delete(agent.id);
         broadcast();
@@ -162,12 +162,12 @@ function demoAgent(id, name, avatar, deskIndex) {
     deskIndex,
     source: 'demo',
     status: 'idle',
-    task: 'Bereit für den nächsten Task',
+    task: 'Ready for the next task',
     currentAction: statusAction.idle,
     cwd: 'C:\\projects\\codex-office',
     startedAt: undefined,
     updatedAt: now,
-    activities: [{ at: now, label: 'Codex Session geöffnet' }],
+    activities: [{ at: now, label: 'Codex session opened' }],
   };
 }
 
@@ -180,30 +180,30 @@ function startDemo() {
 
   const phases = [
     () => {
-      first.status = 'working'; first.task = 'Dashboard-Komponente implementieren'; first.currentAction = 'Analysiert die Angular-Struktur'; first.startedAt = new Date().toISOString();
-      addActivity(first, 'Task gestartet', first.task);
+      first.status = 'working'; first.task = 'Implement the dashboard component'; first.currentAction = 'Analyzing the Angular structure'; first.startedAt = new Date().toISOString();
+      addActivity(first, 'Task started', first.task);
     },
     () => {
-      first.currentAction = 'Bearbeitet office-scene.component.ts';
-      addActivity(first, 'Dateiänderung', 'office-scene.component.ts');
+      first.currentAction = 'Editing office-scene.component.ts';
+      addActivity(first, 'File changed', 'office-scene.component.ts');
     },
     () => {
-      second.status = 'working'; second.task = 'Tests und Dokumentation ergänzen'; second.currentAction = 'Prüft die vorhandenen Dateien'; second.startedAt = new Date().toISOString();
-      addActivity(second, 'Task gestartet', second.task);
+      second.status = 'working'; second.task = 'Add tests and documentation'; second.currentAction = 'Reviewing the existing files'; second.startedAt = new Date().toISOString();
+      addActivity(second, 'Task started', second.task);
     },
     () => {
       first.status = 'waiting'; first.currentAction = statusAction.waiting;
-      addActivity(first, 'Wartet auf Freigabe', 'Build-Befehl ausführen');
+      addActivity(first, 'Waiting for approval', 'Run the build command');
     },
     () => {
       first.status = 'completed'; first.currentAction = statusAction.completed;
-      second.currentAction = 'Führt den Angular Build aus';
-      addActivity(first, 'Task abgeschlossen'); addActivity(second, 'Build gestartet');
+      second.currentAction = 'Running the Angular build';
+      addActivity(first, 'Task completed'); addActivity(second, 'Build started');
     },
     () => {
       first.status = 'idle'; first.currentAction = statusAction.idle; first.startedAt = undefined;
       second.status = 'completed'; second.currentAction = statusAction.completed;
-      addActivity(second, 'Task abgeschlossen');
+      addActivity(second, 'Task completed');
     },
     () => {
       second.status = 'idle'; second.currentAction = statusAction.idle; second.startedAt = undefined;
@@ -298,7 +298,7 @@ const heartbeat = setInterval(() => {
 }, 20_000);
 
 server.listen(port, host, () => {
-  console.log(`Codex Office läuft auf http://${host}:${port}`);
+  console.log(`Codex Office is running at http://${host}:${port}`);
 });
 
 function shutdown() {

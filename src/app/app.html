@@ -14,11 +14,11 @@
       </span>
       @if (demoActive()) {
         <button class="button button--ghost" type="button" (click)="store.stopDemo()">
-          Demo beenden
+          Stop demo
         </button>
       } @else {
         <button class="button" type="button" (click)="store.startDemo()">
-          Demo starten
+          Start demo
         </button>
       }
     </div>
@@ -53,28 +53,28 @@
       } @empty {
         <div class="agent-empty">
           <span class="empty-orbit"><i></i></span>
-          <strong>Office ist leer</strong>
-          <p>Starte eine Codex Session oder den Demo-Modus.</p>
+          <strong>The office is empty</strong>
+          <p>Start a Codex session or run the demo.</p>
         </div>
       }
     </aside>
 
     <div class="scene-help">
-      <span>Maus ziehen: Kamera</span>
+      <span>Drag: Rotate camera</span>
       <i></i>
-      <span>Scrollen: Zoom</span>
+      <span>Scroll: Zoom</span>
       <i></i>
-      <span>Person anklicken: Details</span>
+      <span>Click an agent: Details</span>
     </div>
 
     @if (store.selectedAgent(); as agent) {
       <aside class="detail-panel">
         <div class="detail-panel__head">
           <div>
-            <span class="eyebrow">Arbeitsplatz {{ agent.deskIndex + 1 }}</span>
+            <span class="eyebrow">Desk {{ agent.deskIndex + 1 }}</span>
             <h2>{{ agent.name }}</h2>
           </div>
-          <button class="icon-button" type="button" aria-label="Details schließen" (click)="store.select(null)">×</button>
+          <button class="icon-button" type="button" aria-label="Close details" (click)="store.select(null)">×</button>
         </div>
 
         <div class="detail-status" [attr.data-status]="agent.status">
@@ -87,12 +87,12 @@
         </div>
 
         <section class="detail-section">
-          <span class="eyebrow">Aktueller Task</span>
+          <span class="eyebrow">Current task</span>
           <p class="task-copy">{{ agent.task }}</p>
         </section>
 
         <section class="detail-section">
-          <span class="eyebrow">Aktuelle Aktivität</span>
+          <span class="eyebrow">Current activity</span>
           <div class="current-action">
             <span></span>
             <p>{{ agent.currentAction }}</p>
@@ -101,13 +101,13 @@
 
         @if (agent.cwd) {
           <section class="detail-section">
-            <span class="eyebrow">Arbeitsverzeichnis</span>
+            <span class="eyebrow">Working directory</span>
             <code>{{ agent.cwd }}</code>
           </section>
         }
 
         <section class="detail-section activity-section">
-          <span class="eyebrow">Arbeitsprotokoll</span>
+          <span class="eyebrow">Activity log</span>
           <div class="timeline">
             @for (activity of agent.activities; track activity.at + activity.label) {
               <article>
@@ -119,7 +119,7 @@
                 </div>
               </article>
             } @empty {
-              <p class="muted">Noch keine Aktivität vorhanden.</p>
+              <p class="muted">No activity yet.</p>
             }
           </div>
         </section>

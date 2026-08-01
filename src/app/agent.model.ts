@@ -28,8 +28,8 @@ export interface OfficeAgent {
 
 export const STATUS_LABELS: Record<AgentStatus, string> = {
   idle: 'Idle',
-  working: 'Arbeitet',
-  waiting: 'Wartet auf Freigabe',
-  completed: 'Abgeschlossen',
-  failed: 'Fehler',
+  working: 'Working',
+  waiting: 'Waiting for approval',
+  completed: 'Completed',
+  failed: 'Failed',
 };
