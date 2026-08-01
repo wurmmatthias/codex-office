@@ -1,0 +1,111 @@
+.office-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #15191d;
+}
+
+.webgl-layer,
+.label-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.webgl-layer {
+  cursor: grab;
+}
+
+.webgl-layer:active {
+  cursor: grabbing;
+}
+
+.scene-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1rem;
+  color: #dce5ed;
+  background: rgb(22 27 32 / 86%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(12px);
+  z-index: 4;
+}
+
+.scene-loading span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #78a9ff;
+  box-shadow: 0 0 0 0 rgb(120 169 255 / 70%);
+  animation: loading-pulse 1.4s infinite;
+}
+
+.agent-label {
+  min-width: 8.5rem;
+  padding: 0.55rem 0.7rem;
+  color: #eaf1f7;
+  font: inherit;
+  text-align: left;
+  background: rgb(20 25 30 / 92%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 24%);
+  transform: translateY(-0.2rem);
+  transition: border-color 160ms ease, transform 160ms ease;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+}
+
+.agent-label:hover,
+.agent-label.is-selected {
+  border-color: #78a9ff;
+  transform: translateY(-0.32rem);
+}
+
+.agent-label__top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.agent-label i {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: #89929b;
+}
+
+.agent-label[data-status='working'] i { background: #5ea0ff; box-shadow: 0 0 0.65rem #5ea0ff; }
+.agent-label[data-status='waiting'] i { background: #f2b94b; box-shadow: 0 0 0.65rem #f2b94b; }
+.agent-label[data-status='completed'] i { background: #53d89b; box-shadow: 0 0 0.65rem #53d89b; }
+.agent-label[data-status='failed'] i { background: #ff6c7d; box-shadow: 0 0 0.65rem #ff6c7d; }
+
+.agent-label b {
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.agent-label__top > span {
+  color: #aeb9c3;
+  font-size: 0.67rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-label small {
+  display: block;
+  margin: 0.25rem 0 0 0.9rem;
+  color: #96a4b0;
+  font-size: 0.65rem;
+}
+
+@keyframes loading-pulse {
+  70% { box-shadow: 0 0 0 0.55rem rgb(120 169 255 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(120 169 255 / 0%); }
+}

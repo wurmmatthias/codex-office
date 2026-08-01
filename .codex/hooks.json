@@ -1,0 +1,90 @@
+{
+  "description": "Sendet Codex-Lifecycle-Ereignisse ausschließlich an das lokal laufende Codex Office.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3,
+            "statusMessage": "Codex Office verbindet die Session"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/codex-office-hook.mjs\"",
+            "commandWindows": "$r = Get-Item (Get-Location); while ($r.Parent -and !(Test-Path (Join-Path $r.FullName 'scripts/codex-office-hook.mjs'))) { $r = $r.Parent }; node (Join-Path $r.FullName 'scripts/codex-office-hook.mjs')",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

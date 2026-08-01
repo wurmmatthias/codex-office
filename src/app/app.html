@@ -1,0 +1,129 @@
+<main class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <strong>Codex Office</strong>
+        <small>Local agent activity</small>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="connection" [class.is-online]="store.connected()">
+        <i></i>{{ store.connected() ? 'Bridge online' : 'Bridge offline' }}
+      </span>
+      @if (demoActive()) {
+        <button class="button button--ghost" type="button" (click)="store.stopDemo()">
+          Demo beenden
+        </button>
+      } @else {
+        <button class="button" type="button" (click)="store.startDemo()">
+          Demo starten
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="workspace">
+    <app-office-scene
+      [agents]="store.agents()"
+      [selectedId]="store.selectedId()"
+      (agentSelected)="store.select($event)"
+    />
+
+    <aside class="agent-list" aria-label="Codex Agents">
+      <div class="panel-heading">
+        <span>Agents</span>
+        <b>{{ store.agents().length }}/2</b>
+      </div>
+      @for (agent of store.agents(); track agent.id) {
+        <button
+          type="button"
+          class="agent-card"
+          [class.is-selected]="store.selectedId() === agent.id"
+          (click)="store.select(agent.id)"
+        >
+          <span class="agent-avatar">{{ agent.avatar === 'woman' ? 'W' : 'M' }}</span>
+          <span class="agent-card__copy">
+            <strong>{{ agent.name }}</strong>
+            <small>{{ statusLabels[agent.status] }}</small>
+          </span>
+          <i class="status-dot" [attr.data-status]="agent.status"></i>
+        </button>
+      } @empty {
+        <div class="agent-empty">
+          <span class="empty-orbit"><i></i></span>
+          <strong>Office ist leer</strong>
+          <p>Starte eine Codex Session oder den Demo-Modus.</p>
+        </div>
+      }
+    </aside>
+
+    <div class="scene-help">
+      <span>Maus ziehen: Kamera</span>
+      <i></i>
+      <span>Scrollen: Zoom</span>
+      <i></i>
+      <span>Person anklicken: Details</span>
+    </div>
+
+    @if (store.selectedAgent(); as agent) {
+      <aside class="detail-panel">
+        <div class="detail-panel__head">
+          <div>
+            <span class="eyebrow">Arbeitsplatz {{ agent.deskIndex + 1 }}</span>
+            <h2>{{ agent.name }}</h2>
+          </div>
+          <button class="icon-button" type="button" aria-label="Details schließen" (click)="store.select(null)">×</button>
+        </div>
+
+        <div class="detail-status" [attr.data-status]="agent.status">
+          <i></i>
+          <div>
+            <small>Status</small>
+            <strong>{{ statusLabels[agent.status] }}</strong>
+          </div>
+          <span>{{ agent.source === 'demo' ? 'Demo' : 'Codex' }}</span>
+        </div>
+
+        <section class="detail-section">
+          <span class="eyebrow">Aktueller Task</span>
+          <p class="task-copy">{{ agent.task }}</p>
+        </section>
+
+        <section class="detail-section">
+          <span class="eyebrow">Aktuelle Aktivität</span>
+          <div class="current-action">
+            <span></span>
+            <p>{{ agent.currentAction }}</p>
+          </div>
+        </section>
+
+        @if (agent.cwd) {
+          <section class="detail-section">
+            <span class="eyebrow">Arbeitsverzeichnis</span>
+            <code>{{ agent.cwd }}</code>
+          </section>
+        }
+
+        <section class="detail-section activity-section">
+          <span class="eyebrow">Arbeitsprotokoll</span>
+          <div class="timeline">
+            @for (activity of agent.activities; track activity.at + activity.label) {
+              <article>
+                <i></i>
+                <div>
+                  <time>{{ activity.at | date:'HH:mm:ss' }}</time>
+                  <strong>{{ activity.label }}</strong>
+                  @if (activity.detail) { <p>{{ activity.detail }}</p> }
+                </div>
+              </article>
+            } @empty {
+              <p class="muted">Noch keine Aktivität vorhanden.</p>
+            }
+          </div>
+        </section>
+      </aside>
+    }
+  </section>
+</main>
