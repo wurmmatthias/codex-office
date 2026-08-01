@@ -35,6 +35,9 @@ interface AgentController {
 type VerticalAnchor = 'floor' | 'center' | 'ceiling';
 
 interface OfficeAssets {
+  cardboardBoxes: GLTF;
+  couch: GLTF;
+  houseplant: GLTF;
   man: GLTF;
   woman: GLTF;
   desk: GLTF;
@@ -173,6 +176,9 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
         waterCooler,
         whiteboard,
         ceilingLight,
+        cardboardBoxes,
+        couch,
+        houseplant,
       ] = await Promise.all([
         this.loader.loadAsync('/assets/characters/man.glb'),
         this.loader.loadAsync('/assets/characters/woman.glb'),
@@ -184,8 +190,14 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
         this.loader.loadAsync('/assets/props/watercooler.glb'),
         this.loader.loadAsync('/assets/props/whiteboard.glb'),
         this.loader.loadAsync('/assets/props/ceiling-light.glb'),
+        this.loader.loadAsync('/assets/props/cardboardboxes.glb'),
+        this.loader.loadAsync('/assets/props/couch.glb'),
+        this.loader.loadAsync('/assets/props/houseplant.glb'),
       ]);
       this.assetTemplates = {
+        cardboardBoxes,
+        couch,
+        houseplant,
         man,
         woman,
         desk,
@@ -276,16 +288,25 @@ export class OfficeSceneComponent implements AfterViewInit, OnDestroy {
   private addOfficeProps(): void {
     if (!this.assetTemplates) return;
 
+    const couchSide = Math.random() < 0.5 ? -1 : 1;
+    const couch = this.createProp(this.assetTemplates.couch.scene, 1.45, true, 'floor');
+    couch.position.set(couchSide * 6.6, 0, -5.55);
+    couch.lookAt(0, 0.72, 0);
+    this.scene.add(couch);
+
     const floorSlots = this.shuffle([
-      new THREE.Vector3(-7.6, 0, -5.55),
-      new THREE.Vector3(7.6, 0, -5.55),
+      new THREE.Vector3(couchSide * -7.6, 0, -5.55),
       new THREE.Vector3(-8, 0, 1.35),
       new THREE.Vector3(8, 0, 1.35),
+      new THREE.Vector3(-7.35, 0, -2),
+      new THREE.Vector3(7.35, 0, -2),
     ]);
     const floorProps = this.shuffle([
       { scene: this.assetTemplates.plant.scene, height: 1.75, freeRotation: true },
+      { scene: this.assetTemplates.houseplant.scene, height: 1.6, freeRotation: true },
       { scene: this.assetTemplates.vendingMachine.scene, height: 2.65, freeRotation: false },
       { scene: this.assetTemplates.waterCooler.scene, height: 1.9, freeRotation: false },
+      { scene: this.assetTemplates.cardboardBoxes.scene, height: 0.82, freeRotation: true },
     ]);
 
     floorProps.forEach((prop, index) => {

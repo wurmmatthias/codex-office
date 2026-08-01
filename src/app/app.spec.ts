@@ -14,10 +14,12 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the product name', async () => {
+  it('should link to the GitHub repository', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Codex Office');
+    const githubBadge = compiled.querySelector<HTMLAnchorElement>('.github-badge');
+    expect(githubBadge?.textContent).toContain('Fork on GitHub');
+    expect(githubBadge?.href).toBe('https://github.com/wurmmatthias/codex-office');
   });
 });

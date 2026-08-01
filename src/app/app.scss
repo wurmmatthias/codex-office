@@ -6,59 +6,10 @@
 }
 
 .app-shell {
-  display: grid;
-  grid-template-rows: 4.5rem 1fr;
   height: 100%;
   overflow: hidden;
 }
 
-.topbar {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.4rem;
-  background: rgb(14 17 20 / 94%);
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
-  backdrop-filter: blur(18px);
-}
-
-.brand,
-.topbar-actions,
-.connection {
-  display: flex;
-  align-items: center;
-}
-
-.brand { gap: 0.8rem; }
-.brand > div { display: grid; gap: 0.16rem; }
-.brand strong { font-size: 0.98rem; letter-spacing: -0.01em; }
-.brand small { color: #75828d; font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
-
-.brand-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  background: linear-gradient(145deg, #73a7ff, #5867de);
-  border-radius: 0.72rem;
-  box-shadow: 0 0.45rem 1.2rem rgb(67 109 225 / 30%);
-}
-
-.brand-mark i { position: absolute; width: 0.32rem; height: 1rem; background: white; border-radius: 1rem; }
-.brand-mark i:first-child { transform: translateX(-0.4rem) rotate(30deg); }
-.brand-mark i:nth-child(2) { transform: rotate(90deg); opacity: 0.86; }
-.brand-mark i:last-child { transform: translateX(0.4rem) rotate(-30deg); }
-
-.topbar-actions { gap: 0.8rem; }
-.connection { gap: 0.45rem; color: #7e8a95; font-size: 0.72rem; }
-.connection i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #69727a; }
-.connection.is-online { color: #a6b3bd; }
-.connection.is-online i { background: #53d89b; box-shadow: 0 0 0.55rem rgb(83 216 155 / 50%); }
-
-.button,
 .icon-button,
 .agent-card {
   color: inherit;
@@ -67,22 +18,9 @@
   cursor: pointer;
 }
 
-.button {
-  padding: 0.6rem 0.9rem;
-  color: #f5f8fb;
-  font-size: 0.75rem;
-  font-weight: 650;
-  background: #5e8df1;
-  border-radius: 0.58rem;
-}
-
-.button:hover { background: #6c99f7; }
-.button--ghost { color: #b7c2cc; background: #242a30; }
-.button--ghost:hover { background: #2c333a; }
-
 .workspace {
   position: relative;
-  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -160,6 +98,36 @@
 .agent-empty p { margin: 0.35rem auto 0; max-width: 10rem; color: #75818b; font-size: 0.68rem; line-height: 1.45; }
 .empty-orbit { position: relative; display: inline-block; width: 2rem; height: 2rem; border: 1px solid #46515b; border-radius: 50%; }
 .empty-orbit i { position: absolute; top: 0.18rem; left: 0.25rem; width: 0.4rem; height: 0.4rem; background: #6f93d8; border-radius: 50%; }
+
+.github-badge {
+  position: absolute;
+  z-index: 10;
+  bottom: 1rem;
+  left: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  color: #dbe3ea;
+  font-size: 0.7rem;
+  font-weight: 650;
+  text-decoration: none;
+  background: rgb(18 22 26 / 86%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 0.65rem;
+  box-shadow: 0 0.75rem 1.8rem rgb(0 0 0 / 24%);
+  backdrop-filter: blur(12px);
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.github-badge:hover {
+  background: #252c32;
+  border-color: rgb(255 255 255 / 18%);
+  transform: translateY(-1px);
+}
+
+.github-badge:focus-visible { outline: 2px solid #78a9ff; outline-offset: 2px; }
+.github-badge svg { width: 1rem; height: 1rem; fill: currentColor; }
 
 .scene-help {
   position: absolute;
@@ -239,14 +207,12 @@
 @keyframes action-pulse { 50% { opacity: 0.35; transform: scale(0.75); } }
 
 @media (max-width: 760px) {
-  .connection { display: none; }
   .agent-list { top: 0.7rem; left: 0.7rem; width: 11rem; }
+  .github-badge { bottom: 0.7rem; left: 0.7rem; }
   .detail-panel { top: auto; right: 0.7rem; bottom: 0.7rem; left: 0.7rem; width: auto; max-height: 55%; }
   .scene-help { display: none; }
 }
 
 @media (max-width: 480px) {
-  .topbar { padding: 0 0.8rem; }
-  .brand small { display: none; }
   .agent-list { width: 9.8rem; }
 }
